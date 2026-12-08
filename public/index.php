@@ -12,5 +12,9 @@ $method = $_SERVER['REQUEST_METHOD'];
 match (true) {
     $action === 'create'                  => $controller->create(),
     $action === 'store' && $method === 'POST' => $controller->store(),
+    $action === 'edit'                    => $controller->edit(),
+    $action === 'delete'                  => $controller->confirmDelete(),
+    $action === 'update' && $method === 'POST' => $controller->update(),
+    $action === 'destroy' && $method === 'POST' => $controller->destroy(),
     default                               => $controller->index(),
 };

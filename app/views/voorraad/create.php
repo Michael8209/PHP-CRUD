@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Nieuw item toevoegen</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
-    <main class="container">
+    <main class="container form-container">
     <h1>Nieuw item toevoegen</h1>
 
     <form action="index.php?action=store" method="post" novalidate>

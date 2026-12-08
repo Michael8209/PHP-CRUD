@@ -55,6 +55,85 @@ class VoorraadController
         exit;
     }
 
+    public function edit(): void
+    {
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        if (!$id) {
+            header('Location: index.php?action=index');
+            exit;
+        }
+
+        $item = $this->model->find((int) $id);
+        if (!$item) {
+            $_SESSION['success'] = 'Dit item bestaat niet meer.';
+            header('Location: index.php?action=index');
+            exit;
+        }
+
+        $errors = $_SESSION['errors'] ?? [];
+        $old = $_SESSION['old'] ?? $item;
+        unset($_SESSION['errors'], $_SESSION['old']);
+        require __DIR__ . '/../views/voorraad/edit.php';
+    }
+
+    public function confirmDelete(): void
+    {
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        if (!$id) {
+            header('Location: index.php?action=index');
+            exit;
+        }
+
+        $item = $this->model->find((int) $id);
+        if (!$item) {
+            header('Location: index.php?action=index');
+            exit;
+        }
+
+        require __DIR__ . '/../views/voorraad/delete.php';
+    }
+
+    public function update(): void
+    {
+        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+        if (!$id) {
+            header('Location: index.php?action=index');
+            exit;
+        }
+
+        $old = [
+            'naam'               => trim($_POST['naam'] ?? ''),
+            'categorie'          => trim($_POST['categorie'] ?? ''),
+            'korte_beschrijving' => trim($_POST['korte_beschrijving'] ?? ''),
+            'hoeveelheid'        => trim($_POST['hoeveelheid'] ?? ''),
+        ];
+
+        $errors = $this->validate($old);
+        if ($errors) {
+            $_SESSION['errors'] = $errors;
+            $_SESSION['old'] = $old;
+            header('Location: index.php?action=edit&id=' . (int) $id);
+            exit;
+        }
+
+        $this->model->update((int) $id, $old['naam'], $old['categorie'], $old['korte_beschrijving'], (int) $old['hoeveelheid']);
+        $_SESSION['success'] = 'Het item is succesvol aangepast.';
+        header('Location: index.php?action=index');
+        exit;
+    }
+
+    public function destroy(): void
+    {
+        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+        if ($id) {
+            $this->model->delete((int) $id);
+            $_SESSION['success'] = 'Het item is succesvol verwijderd.';
+        }
+
+        header('Location: index.php?action=index');
+        exit;
+    }
+
     // Servervalidatie, afgestemd op de kolommen in de database
     private function validate(array $d): array
     {
